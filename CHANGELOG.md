@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Reorder the token columns in the reports to Input, Cache Read, Output, Cache Write, so input sits next to cache read and output next to cache write. This covers the table, CSV, and JSON of the default and `--rollup` views and the CSV of the `--anthropic` crosstab.
+
 ## [0.0.5] - 2026-11-14
 
 ### Added
