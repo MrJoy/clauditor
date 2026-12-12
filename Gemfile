@@ -49,5 +49,5 @@ group :development, :test do
 end
 
 group :test do
-  gem "simplecov", "~> 0.22.0", require: false
+  gem "simplecov", "~> 1.3", require: false
 end
