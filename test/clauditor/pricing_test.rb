@@ -83,9 +83,17 @@ module Clauditor
       usage = Usage.new(input: 1_000_000, output: 1_000_000, cache_read: 1_000_000,
         cache_write_5m: 1_000_000, cache_write_1h: 1_000_000)
 
-      expected = 2.0 + 10.0 + 0.2 + 2.5 + 4.0
+      # Cache reads listed $0.20/MTok (0.1x) through 2026-10-06, then a flat
+      # $0.10/MTok (0.05x) from 2026-10-07. Every other rate stayed put.
+      before = 2.0 + 10.0 + 0.20 + 2.5 + 4.0
+      after = 2.0 + 10.0 + 0.10 + 2.5 + 4.0
 
-      assert_in_delta expected, Pricing.cost_for("claude-sonnet-5-5", usage), 1e-9
+      [ "2026-09-15", "2026-10-06" ].each do |day|
+        assert_in_delta before, Pricing.cost_for("claude-sonnet-5-5", usage, day), 1e-9
+      end
+      [ "2026-10-07", "2026-12-23", nil, "unknown" ].each do |day|
+        assert_in_delta after, Pricing.cost_for("claude-sonnet-5-5", usage, day), 1e-9
+      end
     end
 
     def test_known_and_sort_key_place_sonnet_5_5_after_sonnet_5
@@ -184,6 +192,34 @@ module Clauditor
       assert_equal %w[opus-4-8 opus-5 opus-5-5 fable-5-1],
         %w[fable-5-1 opus-5-5 opus-4-8 opus-5].sort_by { |model| Pricing.sort_key(model) }
     end
+
+    def test_cost_for_applies_opus_5_6_rates_with_flat_cache_read_rate
+      usage = Usage.new(input: 1_000_000, output: 1_000_000, cache_read: 1_000_000,
+        cache_write_5m: 1_000_000, cache_write_1h: 1_000_000)
+
+      # Cache reads are a flat $0.20/MTok (0.05x input), not the usual 0.1x.
+      expected = 4.0 + 20.0 + 0.20 + (4.0 * 1.25) + (4.0 * 2.0)
+
+      assert_in_delta expected, Pricing.cost_for("claude-opus-5-6", usage), 1e-9
+    end
+
+    def test_cost_for_applies_sonnet_5_6_rates_with_flat_cache_read_rate
+      usage = Usage.new(input: 1_000_000, output: 1_000_000, cache_read: 1_000_000,
+        cache_write_5m: 1_000_000, cache_write_1h: 1_000_000)
+
+      # Cache reads are a flat $0.10/MTok (0.05x input), not the usual 0.1x.
+      expected = 2.0 + 10.0 + 0.10 + (2.0 * 1.25) + (2.0 * 2.0)
+
+      assert_in_delta expected, Pricing.cost_for("claude-sonnet-5-6", usage), 1e-9
+    end
+
+    def test_known_and_sort_key_place_the_5_6_models_after_their_5_5_siblings
+      assert Pricing.known?("claude-opus-5-6")
+      assert Pricing.known?("claude-sonnet-5-6")
+      assert_equal %w[sonnet-5-5 sonnet-5-6 opus-5-5 opus-5-6 fable-5],
+        %w[opus-5-6 fable-5 sonnet-5-6 opus-5-5 sonnet-5-5].sort_by { |model| Pricing.sort_key(model) }
+    end
+
     def test_cost_for_applies_haiku_5_5_base_rates
       usage = Usage.new(input: 1_000_000, output: 1_000_000, cache_read: 1_000_000, cache_write_1h: 1_000_000)
 

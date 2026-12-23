@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Add Opus 5.6 pricing ($4/$20 per MTok, cache reads at a flat $0.20/MTok) and Sonnet 5.6 pricing ($2/$10 per MTok, cache reads at a flat $0.10/MTok).
+
+### Fixed
+
+- Price Sonnet 5.5 cache reads at $0.10/MTok from 2026-10-07, when Anthropic lowered the list rate from $0.20. Earlier days keep $0.20. Stored datasets hold token counts, so the next run reprices past days with no rebuild.
+
 ### Changed
 
 - Reorder the token columns in the reports to Input, Cache Read, Output, Cache Write, so input sits next to cache read and output next to cache write. This covers the table, CSV, and JSON of the default and `--rollup` views and the CSV of the `--anthropic` crosstab.

@@ -7,8 +7,9 @@ module Clauditor
   # Rates track Anthropic's published list pricing. Cache reads bill at 0.1x
   # the base input rate; 5-minute cache writes at 1.25x; 1-hour writes at 2x.
   # A rate hash may carry an explicit `cache_read:` USD/MTok rate for models
-  # whose cache reads don't follow the 0.1x rule (fable-5-2 and opus-5-5 list
-  # $0.20, fable-5-1 lists $0.25).
+  # whose cache reads don't follow the 0.1x rule (fable-5-2, opus-5-6 and
+  # opus-5-5 list $0.20, fable-5-1 lists $0.25, sonnet-5-6 lists $0.10, as
+  # does sonnet-5-5 from 2026-10-07).
   #
   # A rate hash may also carry a `long_context:` hash for models that bill a
   # whole message at higher rates once its prompt (input plus cache reads and
@@ -29,13 +30,20 @@ module Clauditor
       "fable-5-2" => { input: 8.0, output: 40.0, cache_read: 0.20 },
       "fable-5-1" => { input: 10.0, output: 50.0, cache_read: 0.25 },
       "fable-5" => { input: 10.0, output: 50.0 },
+      "opus-5-6" => { input: 4.0, output: 20.0, cache_read: 0.20 },
       "opus-5-5" => { input: 4.0, output: 20.0, cache_read: 0.20 },
       "opus-5" => { input: 5.0, output: 25.0 },
       "opus-4-8" => { input: 5.0, output: 25.0 },
       "opus-4-7" => { input: 5.0, output: 25.0 },
       "opus-4-6" => { input: 5.0, output: 25.0 },
       "opus-4-5" => { input: 5.0, output: 25.0 },
-      "sonnet-5-5" => { input: 2.0, output: 10.0 },
+      "sonnet-5-6" => { input: 2.0, output: 10.0, cache_read: 0.10 },
+      # Cache reads listed at the usual 0.1x ($0.20) until Anthropic lowered
+      # them to a flat $0.10 (0.05x) on 2026-10-07.
+      "sonnet-5-5" => [
+        { until: "2026-10-06", input: 2.0, output: 10.0 },
+        { input: 2.0, output: 10.0, cache_read: 0.10 },
+      ].freeze,
       # Launched at "introductory" $2/$10 through 2026-08-31; Anthropic later
       # made that the standard price and cancelled the move to $3/$15.
       "sonnet-5" => { input: 2.0, output: 10.0 },
